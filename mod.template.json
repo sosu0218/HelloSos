@@ -1,0 +1,1 @@
+{"author":"Sos (practice mod)","dependsOn":["beatsaber-hook","bs-cordl","scotland2"],"description":"練習用mod。読み込まれたらログを1行出すだけ。","fileCopies":[],"gameVersion":"1.40.8","id":"hellosos","libraryFiles":[],"modFiles":["libhellosos.so"],"name":"HelloSos","packageId":"com.beatgames.beatsaber","packageVersion":"1.40.8_7379","version":"${version}"}
