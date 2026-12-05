@@ -18,8 +18,11 @@ if (Test-Path $qmod) { Remove-Item $qmod -Force }
 
 # .qmod は zip。ルートに mod.json と libhellosos.so を入れる。
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$tmp = Join-Path $env:TMPDIR "hellosos-qmod"
-if (-not $env:TMPDIR) { $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "hellosos-qmod" }
+if ($env:TMPDIR) {
+    $tmp = Join-Path $env:TMPDIR "hellosos-qmod"
+} else {
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "hellosos-qmod"
+}
 if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
 New-Item -ItemType Directory -Path $tmp | Out-Null
 Copy-Item "./mod.json" (Join-Path $tmp "mod.json")
