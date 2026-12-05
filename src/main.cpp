@@ -2,14 +2,11 @@
 // やることは1つだけ: 読み込まれたときにログを1行出す。
 // フック / UI / 設定 / 曲の読み込み は一切しない (壊れにくくするため)。
 //
-// 2026-12-05 修正2: 依存を scotland2 だけに減らしたら、今度は
-// `modloader/shared/modloader.hpp` が無いと言われた。そのヘッダは
-// scotland2 には入っていない (昔の modloader 部品のものだった)。
-// そこで、実際に動いているテンプレート (Lauriethefish/quest-mod-template)
-// と同じ scotland2 純正の書き方に変えた:
-//   - #include "scotland2/shared/modloader.h"
-//   - setup は CModInfo* を受け取る形
-// ログは Android 標準の __android_log_print (logcat) で出す。
+// 書き方は scotland2 v0.1.7 (sc2ad/scotland2) の shared/modloader.h に
+// 合わせたもの。2026-12-05 にヘッダ全文を確認した:
+//   - CModInfo は { const char* id; const char* version; uint64_t version_long; }
+//   - modloader::ModInfo や MOD_EXTERN_FUNC はこの版には無い
+//   - setup / load は extern "C" で公開する (ローダーが名前で探す)
 #include "scotland2/shared/modloader.h"
 
 #include <android/log.h>
@@ -22,10 +19,10 @@
 #define VERSION "0.1.0"
 #endif
 
-static modloader::ModInfo modInfo{ID, VERSION, 0};
-
-MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
-    *info = modInfo.to_c();
+extern "C" void setup(CModInfo* info) {
+    info->id = ID;
+    info->version = VERSION;
+    info->version_long = 0;
 }
 
 static void logLoaded() {
@@ -35,5 +32,5 @@ static void logLoaded() {
 
 // ローダーが load と late_load のどちらを呼んでもログが出るように、
 // 両方を用意する (両方呼ばれたら2行出るだけで、害はない)。
-MOD_EXTERN_FUNC void load() noexcept { logLoaded(); }
-MOD_EXTERN_FUNC void late_load() noexcept { logLoaded(); }
+extern "C" void load() { logLoaded(); }
+extern "C" void late_load() { logLoaded(); }
